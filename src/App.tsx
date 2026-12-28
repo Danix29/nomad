@@ -10,7 +10,10 @@ import { PoolSimulatorPage } from './presentation/pages/PoolSimulatorPage'
 
 export default function App(): JSX.Element {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter
+      basename={import.meta.env.BASE_URL}
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<FeedPage />} />
