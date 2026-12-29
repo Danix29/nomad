@@ -1,49 +1,81 @@
 <div align="center">
 
-# nomad
+<img src="docs/social-preview.png" alt="nomad — recomendaciones turísticas por mérito" width="100%" />
 
-**Prototipo funcional de recomendaciones turísticas locales basadas en mérito.**<br />
-Los residentes publican recomendaciones, los turistas validan visitas (check-in / QR) y un **pool común** se reparte en proporción exacta al mérito acumulado. La publicidad vive en un carril separado y **nunca** altera el ranking orgánico.
+<br /><br />
 
-[![Demo en vivo](https://img.shields.io/badge/Demo_en_vivo-danix29.github.io%2Fnomad-FF5A36?style=for-the-badge)](https://danix29.github.io/nomad/)
-[![CI](https://github.com/Danix29/nomad/actions/workflows/ci-pages.yml/badge.svg)](https://github.com/Danix29/nomad/actions/workflows/ci-pages.yml)
-[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Demo en vivo](https://img.shields.io/badge/Demo_en_vivo-danix29.github.io%2Fnomad-E6A82E?style=for-the-badge&labelColor=0F1E36)](https://danix29.github.io/nomad/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Danix29/nomad/ci-pages.yml?branch=master&style=for-the-badge&logo=githubactions&logoColor=white&label=CI&labelColor=0F1E36)](https://github.com/Danix29/nomad/actions/workflows/ci-pages.yml)
+[![Tests](https://img.shields.io/badge/Vitest-19%20passed-10B981?style=for-the-badge&labelColor=0F1E36)](#stack-y-tests)
+[![License: MIT](https://img.shields.io/badge/License-MIT-E6A82E?style=for-the-badge&labelColor=0F1E36)](LICENSE)
 
-Landing de presentación del concepto: **[localmerit-landing](https://github.com/Danix29/localmerit-landing)** · **[Demo de la landing](https://danix29.github.io/localmerit-landing/)**
+<p>
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 5" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Zustand-4-443E38?style=flat-square" alt="Zustand" />
+</p>
+
+[Capturas](#-capturas) · [Cómo funciona](#-modelo-de-mérito-sin-pay-to-rank) · [Tests](#-stack-y-tests) · [Ejecutar](#-ejecución-en-local) · [Landing LocalMérit →](https://github.com/Danix29/localmerit-landing)
 
 </div>
 
 ---
 
-## Capturas
+> [!TIP]
+> Este es el **prototipo web interactivo**. Para ver la landing de presentación de producto comparando feed orgánico vs. carril publicitario, visita **[Danix29/localmerit-landing](https://github.com/Danix29/localmerit-landing)** ([demo en vivo](https://danix29.github.io/localmerit-landing/)).
 
-| Feed orgánico | Mapa interactivo | Simulador del pool |
-|:---:|:---:|:---:|
-| ![Feed de nomad](docs/screenshots/feed.png) | ![Mapa de nomad](docs/screenshots/mapa.png) | ![Simulador del pool de mérito](docs/screenshots/pool.png) |
+## 📸 Capturas
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+  <img src="docs/screenshots/feed.png" alt="Feed orgánico de nomad" width="100%" /><br />
+  <sub><b>Feed orgánico</b> · ordenado exclusivamente por mérito</sub>
+</td>
+<td width="33%" align="center" valign="top">
+  <img src="docs/screenshots/mapa.png" alt="Mapa interactivo de nomad" width="100%" /><br />
+  <sub><b>Mapa interactivo</b> · exploración por barrio y detalle</sub>
+</td>
+<td width="33%" align="center" valign="top">
+  <img src="docs/screenshots/pool.png" alt="Simulador del pool de mérito" width="100%" /><br />
+  <sub><b>Simulador de pool</b> · reparto proporcional exacto</sub>
+</td>
+</tr>
+</table>
 
 ---
 
-## Funcionalidades
+## 🧭 Modelo de mérito sin *pay-to-rank*
 
-- **Feed 100 % orgánico:** ordenación transparente basada exclusivamente en mérito verificado (sin *pay-to-rank*).
-- **Vista de mapa (`/mapa`):** exploración visual de recomendaciones locales con detalle por lugar (`/place/:id`).
-- **Validación de visitas:** modelo de dominio para check-in y crecimiento de mérito del autor.
-- **Simulador de pool (`/pool`):** cálculo proporcional exacto del reparto del fondo común según el mérito.
-- **Panel de residente (`/dashboard` y `/new`):** gestión y creación de nuevas recomendaciones.
-- **Arquitectura desacoplada:** dominio puro, casos de uso y `MockRepository` en memoria listo para intercambiarse por un `ApiRepository` real sin tocar la UI.
+```mermaid
+flowchart LR
+    R["Residente<br/>publica lugar"] --> F["Feed 100 % orgánico<br/>(ordenado solo por mérito)"]
+    T["Turista<br/>valida visita (check-in / QR)"] --> M["Sube mérito del autor<br/>(tierCalculator)"]
+    M --> P["Pool común mensual<br/>reparto proporcional exacto"]
+    AD["Carril publicitario"] -. "estrictamente separado" .-x F
+```
+
+- **Sin *pay-to-rank*:** los anuncios viven en un carril separado y **nunca** modifican el ranking orgánico.
+- **Arquitectura limpia y desacoplada:** dominio puro, casos de uso y `MockRepository` en memoria listo para intercambiarse por un `ApiRepository` real sin tocar la UI.
 
 ---
 
-## Stack y tests
+## 🧪 Stack y tests
 
-- **Frontend:** React 18, TypeScript 5, Vite 5, Tailwind CSS 3, React Router 6, Zustand 4.
-- **Tests unitarios:** Vitest (`19` tests en servicios de dominio: `recommendationSort`, `meritPool`, `tierCalculator`, `visitValidation` y `MockRepository`).
+| Suite de tests (`Vitest`) | Qué valida | Resultado |
+|---|---|---:|
+| `recommendationSort.test.ts` | Ordenación orgánica por mérito | 4 passed |
+| `meritPool.test.ts` | Reparto proporcional exacto del pool común | 8 passed |
+| `tierCalculator.test.ts` | Cálculo de niveles/tiers de residentes | 3 passed |
+| `visitValidation.test.ts` | Validación de visitas / check-ins | 3 passed |
+| `MockRepository.test.ts` | Persistencia en memoria desacoplada | 1 passed |
+| **Total** | | **19 / 19 passed** |
 
-## Ejecución en local
+---
+
+## 🚀 Ejecución en local
 
 Requiere **Node.js ≥ 18**.
 
@@ -55,9 +87,8 @@ npm run build    # Comprobación de tipos (tsc) + build de producción
 npm run preview  # Previsualizar el build de producción
 ```
 
----
-
-## Estructura
+<details>
+<summary>📁 <b>Estructura del repositorio</b></summary>
 
 ```text
 nomad/
@@ -67,10 +98,16 @@ nomad/
 │   ├── infrastructure/  # MockRepository (intercambiable por API real)
 │   ├── presentation/    # Layout, páginas y componentes React
 │   └── shared/          # Tokens y utilidades compartidas
-├── docs/screenshots/    # Capturas del prototipo
+├── docs/
+│   ├── screenshots/     # Capturas reales (feed, mapa, pool)
+│   └── social-preview.png
 └── .github/workflows/   # CI (tests + build) y despliegue a GitHub Pages
 ```
 
-## Licencia
+</details>
 
-Distribuido bajo la licencia [MIT](LICENSE).
+---
+
+## 📄 Licencia
+
+Distribuido bajo la licencia **[MIT](LICENSE)**.
