@@ -62,8 +62,14 @@ export function AppShell(): JSX.Element {
 
   return (
     <div className="flex min-h-screen flex-col bg-bg">
+      <a
+        href="#contenido"
+        className="sr-only z-50 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-dark focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
+      >
+        Saltar al contenido
+      </a>
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
+      <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
         <Outlet />
         <DemoFooter />
       </main>
