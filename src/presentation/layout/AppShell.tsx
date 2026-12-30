@@ -4,6 +4,7 @@ import { useUserStore } from '../../application/stores/useUserStore'
 import { useFeedStore } from '../../application/stores/useFeedStore'
 import { Header } from './Header'
 import { BottomNav } from './BottomNav'
+import { DemoFooter } from '../components/DemoFooter'
 import { documentTitle } from '../documentTitle'
 
 function loadData(): void {
@@ -64,6 +65,7 @@ export function AppShell(): JSX.Element {
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
         <Outlet />
+        <DemoFooter />
       </main>
       <BottomNav />
     </div>
