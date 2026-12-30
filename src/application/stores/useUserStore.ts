@@ -11,6 +11,7 @@ interface UserState {
   currentUserId: string | null
   poolTotal: number
   loaded: boolean
+  error: boolean
   load: () => Promise<void>
   switchRole: (role: UserRole) => void
   applyValidatedVisitReward: (authorId: string) => Promise<void>
@@ -23,20 +24,27 @@ export const useUserStore = create<UserState>()((set, get) => ({
   currentUserId: null,
   poolTotal: DEFAULT_POOL_TOTAL,
   loaded: false,
+  error: false,
 
   async load() {
-    const repository = getRepository()
-    const users = await repository.getUsers()
-    const rewardsByResident: Record<string, RewardEntry[]> = {}
-    for (const user of users.filter((u) => u.role === 'resident')) {
-      rewardsByResident[user.id] = await repository.getRewardHistory(user.id)
+    set({ error: false })
+    try {
+      const repository = getRepository()
+      const users = await repository.getUsers()
+      const rewardsByResident: Record<string, RewardEntry[]> = {}
+      for (const user of users.filter((u) => u.role === 'resident')) {
+        rewardsByResident[user.id] = await repository.getRewardHistory(user.id)
+      }
+      set({
+        users,
+        rewardsByResident,
+        currentUserId: users.find((u) => u.role === 'resident')?.id ?? null,
+        loaded: true,
+      })
+    } catch (error) {
+      console.error('[users] load failed', error)
+      set({ error: true })
     }
-    set({
-      users,
-      rewardsByResident,
-      currentUserId: users.find((u) => u.role === 'resident')?.id ?? null,
-      loaded: true,
-    })
   },
 
   switchRole(role) {
