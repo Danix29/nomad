@@ -5,6 +5,8 @@ import { useSavedStore } from '../../application/stores/useSavedStore'
 import { useMapPlaces } from '../../application/hooks/useRecommendations'
 import { PLACE_CATEGORIES } from '../../domain/entities/Place'
 import { CATEGORY_ACCENT, placeGradientClass } from '../visuals'
+import { boundsOf } from '../mapGeometry'
+import { PlaceMap } from '../components/PlaceMap'
 import { CATEGORY_LABELS } from '../labels'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { SaveButton } from '../components/SaveButton'
@@ -24,22 +26,7 @@ export function MapView(): JSX.Element {
     [allPlaces],
   )
 
-  // Proyección a % dentro del lienzo a partir del bounding box de TODOS los lugares
-  // (así los pines no se mueven al filtrar). Latitud invertida: norte arriba.
-  const project = useMemo(() => {
-    const lats = allPlaces.map((p) => p.lat)
-    const lngs = allPlaces.map((p) => p.lng)
-    const minLat = Math.min(...lats)
-    const maxLat = Math.max(...lats)
-    const minLng = Math.min(...lngs)
-    const maxLng = Math.max(...lngs)
-    return (lat: number, lng: number) => ({
-      left: 8 + ((lng - minLng) / (maxLng - minLng || 1)) * 84,
-      top: 8 + ((maxLat - lat) / (maxLat - minLat || 1)) * 84,
-    })
-  }, [allPlaces])
-
-  const maxVisits = Math.max(...mapPlaces.map((p) => p.visits), 1)
+  const bounds = useMemo(() => boundsOf(allPlaces), [allPlaces])
   const selected = mapPlaces.find((p) => p.place.id === selectedId) ?? null
 
   return (
@@ -59,6 +46,7 @@ export function MapView(): JSX.Element {
         savedCount={savedCount}
         onChange={setFilter}
         onReset={resetFilters}
+        showSort={false}
       />
 
       {/* Leyenda */}
@@ -76,66 +64,20 @@ export function MapView(): JSX.Element {
         ))}
       </div>
 
-      {/* Lienzo del mapa */}
-      <div
-        className="relative w-full overflow-hidden rounded-2xl ring-1 ring-black/10"
-        style={{
-          height: 'min(70vh, 560px)',
-          backgroundColor: '#EAF0F7',
-          backgroundImage:
-            'linear-gradient(rgba(31,58,95,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(31,58,95,0.06) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-        onClick={() => setSelectedId(null)}
-      >
+      {/* isolate: los z-index de Leaflet no deben tapar la cabecera */}
+      <div className="relative isolate h-[min(70vh,560px)] w-full overflow-hidden rounded-2xl ring-1 ring-black/10">
+        <PlaceMap places={mapPlaces} bounds={bounds} selectedId={selectedId} onSelect={setSelectedId} />
+
         {mapPlaces.length === 0 && (
-          <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-mid">
+          <p className="pointer-events-none absolute inset-x-4 top-1/2 z-[1000] -translate-y-1/2 rounded-xl bg-white p-3 text-center text-sm text-mid shadow-md">
             Ningún lugar coincide con los filtros.
           </p>
         )}
 
-        {mapPlaces.map(({ place, visits, saved }) => {
-          const pos = project(place.lat, place.lng)
-          const size = 22 + (visits / maxVisits) * 22
-          const isSelected = place.id === selectedId
-          return (
-            <button
-              key={place.id}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setSelectedId(isSelected ? null : place.id)
-              }}
-              aria-label={`${place.name}, ${place.neighborhood}`}
-              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:scale-110 focus-visible:scale-110"
-              style={{
-                left: `${pos.left}%`,
-                top: `${pos.top}%`,
-                zIndex: isSelected ? 30 : 10,
-              }}
-            >
-              <span
-                className="flex items-center justify-center rounded-full text-white shadow-md ring-2 ring-white"
-                style={{
-                  width: size,
-                  height: size,
-                  backgroundColor: CATEGORY_ACCENT[place.category],
-                  outline: saved ? '2px solid #C9962C' : undefined,
-                  outlineOffset: 2,
-                  boxShadow: place.isAdvertised ? '0 0 0 2px #F87171 inset' : undefined,
-                }}
-              >
-                <CategoryIcon category={place.category} className="h-3.5 w-3.5" />
-              </span>
-            </button>
-          )
-        })}
-
         {/* Popover del lugar seleccionado */}
         {selected && (
           <div
-            className="absolute left-1/2 bottom-3 z-40 w-[min(320px,90%)] -translate-x-1/2 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/10"
-            onClick={(e) => e.stopPropagation()}
+            className="absolute left-1/2 bottom-7 z-[1000] w-[min(320px,90%)] -translate-x-1/2 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/10"
           >
             <div className="flex items-start gap-3">
               <span

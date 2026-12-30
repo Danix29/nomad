@@ -13,6 +13,8 @@ interface FilterBarProps {
   savedCount: number
   onChange: (partial: Partial<FeedFilters>) => void
   onReset: () => void
+  /** El orden no aplica a vistas sin lista (mapa). */
+  showSort?: boolean
 }
 
 const SORT_ORDER: SortCriterion[] = ['score', 'visits', 'recent']
@@ -49,6 +51,7 @@ export function FilterBar({
   savedCount,
   onChange,
   onReset,
+  showSort = true,
 }: FilterBarProps): JSX.Element {
   const isDefault =
     filters.neighborhood === DEFAULT_FILTERS.neighborhood &&
@@ -122,21 +125,23 @@ export function FilterBar({
 
       {/* Orden + guardados + contador */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-black/5 pt-3">
-        <div role="group" aria-label="Ordenar por" className="flex rounded-full bg-bg p-1">
-          {SORT_ORDER.map((criterion) => (
-            <button
-              key={criterion}
-              type="button"
-              aria-pressed={filters.sort === criterion}
-              onClick={() => onChange({ sort: criterion })}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                filters.sort === criterion ? 'bg-navy text-white' : 'text-mid hover:text-navy'
-              }`}
-            >
-              {SORT_LABELS[criterion]}
-            </button>
-          ))}
-        </div>
+        {showSort && (
+          <div role="group" aria-label="Ordenar por" className="flex rounded-full bg-bg p-1">
+            {SORT_ORDER.map((criterion) => (
+              <button
+                key={criterion}
+                type="button"
+                aria-pressed={filters.sort === criterion}
+                onClick={() => onChange({ sort: criterion })}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  filters.sort === criterion ? 'bg-navy text-white' : 'text-mid hover:text-navy'
+                }`}
+              >
+                {SORT_LABELS[criterion]}
+              </button>
+            ))}
+          </div>
+        )}
 
         <Chip active={filters.onlySaved} onClick={() => onChange({ onlySaved: !filters.onlySaved })}>
           <span aria-hidden="true">★</span> Guardados{savedCount > 0 ? ` (${savedCount})` : ''}
