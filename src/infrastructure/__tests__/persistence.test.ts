@@ -23,7 +23,7 @@ describe('MockRepository con persistencia', () => {
     expect((await second.getUsers()).find((u) => u.id === 'u-ana')?.meritPoints).toBe(95)
   })
 
-  it.each(['{no es json', '{"recommendations":1}', 'null'])('ignora datos corruptos: %s', async (raw) => {
+  it.each(['{no es json', '{"recommendations":1}', 'null', '{"users":[],"recommendations":[null],"visits":[]}'])('ignora datos corruptos: %s', async (raw) => {
     const storage = memoryStorage({ [STORAGE_KEYS.data]: raw })
     expect(await open(storage).getRecommendations()).toHaveLength(8)
   })

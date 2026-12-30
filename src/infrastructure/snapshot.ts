@@ -15,6 +15,8 @@ export function loadSnapshot(storage: KeyValueStorage | null): Snapshot | null {
   if (!Array.isArray(data?.users) || !Array.isArray(data.recommendations) || !Array.isArray(data.visits)) {
     return null
   }
+  const items = [...data.users, ...data.recommendations, ...data.visits]
+  if (items.some((item) => typeof item !== 'object' || item === null)) return null
   return {
     users: data.users,
     recommendations: data.recommendations.map((r) => ({ ...r, createdAt: new Date(r.createdAt) })),
