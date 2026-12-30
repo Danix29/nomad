@@ -10,6 +10,8 @@ import type { Visit } from '../domain/entities/Visit'
 import type { RewardEntry } from '../domain/entities/Reward'
 import { calculateOrganicScore } from '../domain/services/meritPool'
 import { createSeedData, type SeedData } from './seed'
+import { loadSnapshot, saveSnapshot } from './snapshot'
+import type { KeyValueStorage } from '../shared/storage'
 
 const SIMULATED_LATENCY_MS = 120
 
@@ -20,12 +22,21 @@ export class MockRepository implements IDataRepository {
   private visits: Visit[]
   private rewards: RewardEntry[]
 
-  constructor(seed: SeedData = createSeedData()) {
-    this.users = seed.users
+  constructor(
+    seed: SeedData = createSeedData(),
+    private readonly storage: KeyValueStorage | null = null,
+  ) {
+    const saved = loadSnapshot(storage)
+    this.users = saved?.users ?? seed.users
     this.places = seed.places
-    this.recommendations = seed.recommendations
-    this.visits = seed.visits
+    this.recommendations = saved?.recommendations ?? seed.recommendations
+    this.visits = saved?.visits ?? seed.visits
     this.rewards = seed.rewards
+  }
+
+  private persist(): void {
+    const { users, recommendations, visits } = this
+    saveSnapshot(this.storage, { users, recommendations, visits })
   }
 
   private async delay(): Promise<void> {
@@ -75,6 +86,7 @@ export class MockRepository implements IDataRepository {
       organicScore: calculateOrganicScore(0, author.meritPoints),
     }
     this.recommendations.push(recommendation)
+    this.persist()
     return structuredClone(recommendation)
   }
 
@@ -88,6 +100,7 @@ export class MockRepository implements IDataRepository {
       method: input.method,
     }
     this.visits.push(visit)
+    this.persist()
     return structuredClone(visit)
   }
 
@@ -96,10 +109,12 @@ export class MockRepository implements IDataRepository {
     this.recommendations = this.recommendations.map((r) =>
       r.id === recommendation.id ? structuredClone(recommendation) : r,
     )
+    this.persist()
   }
 
   async updateUser(user: User): Promise<void> {
     await this.delay()
     this.users = this.users.map((u) => (u.id === user.id ? structuredClone(user) : u))
+    this.persist()
   }
 }

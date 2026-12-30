@@ -35,6 +35,7 @@ interface FeedState {
   visits: Visit[]
   filters: FeedFilters
   loaded: boolean
+  error: boolean
   load: () => Promise<void>
   setFilter: (partial: Partial<FeedFilters>) => void
   resetFilters: () => void
@@ -56,15 +57,22 @@ export const useFeedStore = create<FeedState>()((set, get) => ({
   visits: [],
   filters: DEFAULT_FILTERS,
   loaded: false,
+  error: false,
 
   async load() {
-    const repository = getRepository()
-    const [places, recommendations, visits] = await Promise.all([
-      repository.getPlaces(),
-      repository.getRecommendations(),
-      repository.getVisits(),
-    ])
-    set({ places, recommendations, visits, loaded: true })
+    set({ error: false })
+    try {
+      const repository = getRepository()
+      const [places, recommendations, visits] = await Promise.all([
+        repository.getPlaces(),
+        repository.getRecommendations(),
+        repository.getVisits(),
+      ])
+      set({ places, recommendations, visits, loaded: true })
+    } catch (error) {
+      console.error('[feed] load failed', error)
+      set({ error: true })
+    }
   },
 
   setFilter(partial) {
@@ -126,6 +134,9 @@ export const useFeedStore = create<FeedState>()((set, get) => ({
         ok: true,
         message: `Visita validada (${method === 'qr' ? 'QR' : 'check-in'}): +${MERIT_PER_VALIDATED_VISIT} puntos de mérito para ${author?.name ?? 'quien la recomendó'}.`,
       }
+    } catch (error) {
+      console.error('[feed] validateVisit failed', { recommendationId, method }, error)
+      return { ok: false, message: 'No se pudo validar la visita. Inténtalo de nuevo.' }
     } finally {
       inFlightVisits.delete(key)
     }

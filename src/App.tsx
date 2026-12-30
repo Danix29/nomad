@@ -1,23 +1,34 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './presentation/layout/AppShell'
 import { ResidentRoute } from './presentation/layout/ResidentRoute'
 import { FeedPage } from './presentation/pages/FeedPage'
-import { MapView } from './presentation/pages/MapView'
 import { PlaceDetailPage } from './presentation/pages/PlaceDetailPage'
 import { DashboardPage } from './presentation/pages/DashboardPage'
 import { NewRecommendationPage } from './presentation/pages/NewRecommendationPage'
 import { PoolSimulatorPage } from './presentation/pages/PoolSimulatorPage'
 
+// Leaflet solo se descarga al abrir el mapa.
+const MapView = lazy(() =>
+  import('./presentation/pages/MapView').then((m) => ({ default: m.MapView })),
+)
+
 export default function App(): JSX.Element {
   return (
     <BrowserRouter
       basename={import.meta.env.BASE_URL}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<FeedPage />} />
-          <Route path="/mapa" element={<MapView />} />
+          <Route
+            path="/mapa"
+            element={
+              <Suspense fallback={<p role="status" className="text-sm text-mid">Cargando mapa…</p>}>
+                <MapView />
+              </Suspense>
+            }
+          />
           <Route path="/place/:id" element={<PlaceDetailPage />} />
           <Route
             path="/dashboard"

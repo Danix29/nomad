@@ -36,3 +36,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.nomad-pin-dot {
+  @apply flex h-full w-full items-center justify-center rounded-full border-2 text-white shadow-md transition-transform;
+}
